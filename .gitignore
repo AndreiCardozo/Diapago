@@ -4,7 +4,7 @@ node_modules/
 *.keystore
 keystore.properties
 # builds
-DiaPago.apk
+/DiaPago.apk
 *.aab
 android/app/build/
 android/build/
