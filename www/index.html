@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#0f172a">
+<title>DiaPago</title>
+<style>
+:root{--bg:#0b1120;--card:#141c2f;--card2:#1b2540;--txt:#e8edf7;--mut:#8b97b3;--acc:#22c55e;--acc2:#16a34a;--line:#26314d;--warn:#f59e0b}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{background:var(--bg);color:var(--txt);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;min-height:100%}
+body{padding:env(safe-area-inset-top) 0 calc(76px + env(safe-area-inset-bottom));user-select:none}
+.wrap{max-width:520px;margin:0 auto;padding:18px 16px}
+header{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px}
+.hi{font-size:14px;color:var(--mut)}.name{font-size:22px;font-weight:700}
+.avatar{width:44px;height:44px;border-radius:50%;background:linear-gradient(135deg,var(--acc),#0ea5e9);display:grid;place-items:center;font-weight:800;font-size:18px;color:#04130a}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:16px;margin-bottom:14px}
+.hero{background:linear-gradient(135deg,#14532d,#0f3a2a 60%,#0b2a2f);border:none}
+.hero .lbl{color:#a7f3c7;font-size:13px}.hero .big{font-size:36px;font-weight:800;margin:4px 0 10px;letter-spacing:-.5px}
+.row{display:flex;gap:10px}.pill{flex:1;background:rgba(0,0,0,.22);border-radius:14px;padding:10px 12px}
+.pill b{display:block;font-size:17px}.pill span{font-size:12px;color:#bfe9d1}
+.mhead{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.mhead h2{font-size:18px}
+.nav{width:38px;height:38px;border-radius:12px;border:1px solid var(--line);background:var(--card2);color:var(--txt);font-size:18px}
+.grid{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+.wd{text-align:center;font-size:11px;color:var(--mut);padding-bottom:4px;font-weight:600}
+.d{aspect-ratio:1;border-radius:12px;background:var(--card2);border:1px solid transparent;color:var(--txt);font-size:15px;font-weight:600;display:grid;place-items:center;position:relative;transition:transform .08s}
+.d:active{transform:scale(.92)}
+.d.e{background:transparent}
+.d.today{border-color:#3b82f6}
+.d.on{background:var(--acc);color:#04130a}
+.d.half{background:linear-gradient(135deg,var(--warn) 50%,var(--card2) 50%);color:#fff}
+.d.on::after{content:"✓";position:absolute;bottom:2px;right:5px;font-size:9px}
+.hint{font-size:12px;color:var(--mut);margin-top:10px;text-align:center}
+.wk{display:flex;justify-content:space-between;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
+.wk:last-child{border:none}.wk small{color:var(--mut);display:block;font-size:12px;margin-top:2px}
+.wk b{color:var(--acc);font-size:16px}
+h3{font-size:15px;margin-bottom:6px}
+label{display:block;font-size:13px;color:var(--mut);margin:12px 0 6px}
+input{width:100%;padding:14px;border-radius:14px;border:1px solid var(--line);background:var(--card2);color:var(--txt);font-size:16px;outline:none}
+input:focus{border-color:var(--acc)}
+.btn{width:100%;padding:15px;border:none;border-radius:14px;background:var(--acc);color:#04130a;font-weight:800;font-size:16px;margin-top:16px}
+.btn.ghost{background:transparent;border:1px solid #7f1d1d;color:#fca5a5}
+.tabs{position:fixed;left:0;right:0;bottom:0;background:rgba(11,17,32,.96);border-top:1px solid var(--line);display:flex;padding:8px 8px calc(8px + env(safe-area-inset-bottom));backdrop-filter:blur(10px)}
+.tab{flex:1;background:none;border:none;color:var(--mut);font-size:11px;display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px}
+.tab svg{width:22px;height:22px}.tab.act{color:var(--acc)}
+.view{display:none}.view.act{display:block;animation:f .2s}
+@keyframes f{from{opacity:0;transform:translateY(6px)}to{opacity:1}}
+.welcome{min-height:90vh;display:flex;flex-direction:column;justify-content:center}
+.welcome h1{font-size:30px;margin:14px 0 6px}.welcome p{color:var(--mut)}
+.logo{width:72px;height:72px;border-radius:22px;background:linear-gradient(135deg,var(--acc),#0ea5e9);display:grid;place-items:center;font-size:34px}
+.toast{position:fixed;left:50%;bottom:100px;transform:translateX(-50%);background:#1e293b;padding:10px 16px;border-radius:12px;font-size:14px;opacity:0;transition:.25s;pointer-events:none}
+.toast.s{opacity:1}
+.d.custom{background:#0ea5e9;color:#04121c}
+.d.custom::after{content:"✎";position:absolute;bottom:2px;right:5px;font-size:9px}
+.ov{position:fixed;inset:0;background:rgba(0,0,0,.55);opacity:0;pointer-events:none;transition:.2s;z-index:10}
+.ov.s{opacity:1;pointer-events:auto}
+.sheet{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-radius:24px 24px 0 0;padding:10px 18px calc(22px + env(safe-area-inset-bottom));transform:translateY(105%);transition:transform .25s cubic-bezier(.2,.8,.2,1);z-index:11;max-width:520px;margin:0 auto}
+.sheet.s{transform:none}
+.grab{width:40px;height:5px;border-radius:3px;background:var(--line);margin:0 auto 14px}
+.sheet h3{font-size:18px;text-transform:none}.sheet .sub{color:var(--mut);font-size:13px;margin-bottom:14px}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.opt{background:var(--card2);border:2px solid transparent;border-radius:16px;padding:14px;text-align:left;color:var(--txt)}
+.opt b{display:block;font-size:15px}.opt span{font-size:13px;color:var(--mut)}
+.opt.sel{border-color:var(--acc)}
+.cv{display:flex;gap:10px;margin-top:4px}.cv input{flex:1}.step{flex:0 0 52px;height:auto;font-size:22px}.cv .btn{width:auto;margin:0;padding:0 20px}
+.legend{display:flex;gap:12px;justify-content:center;margin-top:10px;font-size:11px;color:var(--mut)}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:4px;vertical-align:-1px}
+.stat{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.stat div{background:var(--card2);border-radius:14px;padding:12px}.stat b{font-size:18px;display:block}.stat span{font-size:12px;color:var(--mut)}
+</style>
+</head>
+<body>
+<div id="setup" class="wrap welcome" style="display:none">
+  <div class="logo">💰</div>
+  <h1>DiaPago</h1>
+  <p>Marque os dias trabalhados e veja quanto você tem a receber na semana e no mês.</p>
+  <label>Seu nome</label><input id="sName" placeholder="Ex.: João" maxlength="30">
+  <label>Quanto você recebe por dia (R$)</label><input id="sRate" inputmode="decimal" placeholder="Ex.: 140,00">
+  <button class="btn" onclick="saveSetup()">Começar</button>
+</div>
+
+<div id="app" style="display:none">
+<div class="wrap">
+  <header>
+    <div><div class="hi" id="greet">Olá</div><div class="name" id="hName"></div></div>
+    <div class="avatar" id="av"></div>
+  </header>
+
+  <section class="view act" id="v-home">
+    <div class="card hero">
+      <div style="display:flex;justify-content:space-between"><div class="lbl" id="mLbl">Total do mês</div><div class="lbl" id="rateLbl" onclick="document.querySelector('[data-v=prof]').click()"></div></div>
+      <div class="big" id="mTotal">R$ 0,00</div>
+      <div class="row">
+        <div class="pill"><b id="wTotal">R$ 0</b><span>Esta semana</span></div>
+        <div class="pill"><b id="mDays">0</b><span>Dias no mês</span></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="mhead">
+        <button class="nav" onclick="shift(-1)">‹</button>
+        <h2 id="mName"></h2>
+        <button class="nav" onclick="shift(1)">›</button>
+      </div>
+      <div class="grid" id="cal"></div>
+      <div class="legend"><span><i style="background:var(--acc)"></i>Inteira</span><span><i style="background:var(--warn)"></i>Meia</span><span><i style="background:#0ea5e9"></i>Valor próprio</span></div>
+      <div class="hint">Toque em um dia para marcar ou mudar o valor</div>
+    </div>
+  </section>
+
+  <section class="view" id="v-rep">
+    <div class="card">
+      <div class="mhead"><button class="nav" onclick="shift(-1)">‹</button><h2 id="rName"></h2><button class="nav" onclick="shift(1)">›</button></div>
+      <div class="stat">
+        <div><b id="rTotal"></b><span>Total do mês</span></div>
+        <div><b id="rDays"></b><span>Dias trabalhados</span></div>
+      </div>
+    </div>
+    <div class="card"><h3>Por semana</h3><div id="weeks"></div></div>
+    <div class="card"><h3>Ano <span id="yr"></span></h3><div class="stat"><div><b id="yTotal"></b><span>Total no ano</span></div><div><b id="yDays"></b><span>Dias no ano</span></div></div></div>
+  </section>
+
+  <section class="view" id="v-prof">
+    <div class="card">
+      <h3>Meu perfil</h3>
+      <label>Nome</label><input id="pName" maxlength="30">
+      <label>Diária normal (R$)</label><input id="pRate" inputmode="decimal">
+      <p style="color:var(--mut);font-size:12px;margin-top:10px">Essa é a diária padrão que aparece ao tocar num dia. Mudar ela vale só para os próximos dias marcados. Os dias já marcados continuam com o valor da época.</p>
+      <button class="btn" onclick="saveProfile()">Salvar</button>
+    </div>
+    <div class="card">
+      <h3>Dados</h3>
+      <p style="color:var(--mut);font-size:13px">Tudo fica salvo apenas neste celular. Nada é enviado para a internet.</p>
+      <button class="btn ghost" onclick="resetAll()">Apagar todos os dados</button>
+    </div>
+  </section>
+</div>
+
+<nav class="tabs">
+  <button class="tab act" data-v="home"><svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="17" rx="3"/><path d="M3 9h18M8 2v4M16 2v4"/></svg>Calendário</button>
+  <button class="tab" data-v="rep"><svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Resumo</button>
+  <button class="tab" data-v="prof"><svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></svg>Perfil</button>
+</nav>
+</div>
+<div class="ov" id="ov" onclick="closeSheet()"></div>
+<div class="sheet" id="sheet">
+  <div class="grab"></div>
+  <h3 id="shDate"></h3><div class="sub" id="shSub"></div>
+  <label style="margin-top:0">Valor deste dia (R$)</label>
+  <div class="cv"><button class="nav step" onclick="step(-10)">−</button><input id="shVal" inputmode="decimal" style="text-align:center;font-size:24px;font-weight:800"><button class="nav step" onclick="step(10)">+</button></div>
+  <button class="btn" onclick="saveDay(1)">Salvar dia trabalhado</button>
+  <div class="opts" style="margin-top:10px">
+    <button class="opt" onclick="saveDay(.5)"><b>Meia diária</b><span>Metade do valor</span></button>
+    <button class="opt" onclick="apply(0)"><b>Não trabalhei</b><span>Limpar o dia</span></button>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+const K='minhaDiaria.v1';
+let S=JSON.parse(localStorage.getItem(K)||'null')||{name:'',rate:0,days:{},rates:{}};S.cus=S.cus||{};S.wk=S.wk||{};
+const dow=k=>{const[y,m,d]=k.split('-').map(Number);return new Date(y,m-1,d).getDay()};
+const rateFor=k=>S.rate;
+// days: {"2026-12-16":1|0.5}; rates: snapshot of rate per day so changing the rate doesn't rewrite the past
+const now=new Date();let cur=new Date(now.getFullYear(),now.getMonth(),1);
+const $=id=>document.getElementById(id);
+const brl=v=>v.toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
+const key=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const save=()=>localStorage.setItem(K,JSON.stringify(S));
+const num=s=>parseFloat(String(s).replace(/\./g,'').replace(',','.'))||0;
+const toast=m=>{const t=$('toast');t.textContent=m;t.classList.add('s');setTimeout(()=>t.classList.remove('s'),1600)};
+const val=k=>(S.days[k]||0)*(S.rates[k]??S.rate);
+
+function sumRange(a,b){let t=0,n=0;for(const k in S.days){if(k>=a&&k<=b){t+=val(k);n+=S.days[k]}}return{t,n}}
+function weekBounds(d){const s=new Date(d);s.setDate(d.getDate()-((d.getDay()+6)%7));const e=new Date(s);e.setDate(s.getDate()+6);return[s,e]}
+
+function render(){
+  $('hName').textContent=S.name;$('av').textContent=(S.name[0]||'?').toUpperCase();
+  const h=now.getHours();$('greet').textContent=h<12?'Bom dia,':h<18?'Boa tarde,':'Boa noite,';
+  const y=cur.getFullYear(),m=cur.getMonth(),last=new Date(y,m+1,0);
+  let mn=cur.toLocaleDateString('pt-BR',{month:'long',year:'numeric'});mn=mn[0].toUpperCase()+mn.slice(1);
+  $('mName').textContent=$('rName').textContent=mn;
+  const mr=sumRange(key(cur),key(last));
+  $('mTotal').textContent=$('rTotal').textContent=brl(mr.t);
+  $('rateLbl').textContent='Diária: '+brl(S.rate)+' ✎';$('mDays').textContent=$('rDays').textContent=String(mr.n).replace('.',',');
+  $('mLbl').textContent='Total de '+cur.toLocaleDateString('pt-BR',{month:'long'});
+  const[ws,we]=weekBounds(now);$('wTotal').textContent=brl(sumRange(key(ws),key(we)).t);
+  // calendar
+  let html=['Seg','Ter','Qua','Qui','Sex','Sáb','Dom'].map(w=>`<div class="wd">${w}</div>`).join('');
+  const off=(cur.getDay()+6)%7;for(let i=0;i<off;i++)html+='<div class="d e"></div>';
+  const tk=key(now);
+  for(let d=1;d<=last.getDate();d++){const k=key(new Date(y,m,d)),v=S.days[k];
+    html+=`<button class="d${S.cus[k]?' custom':v===1?' on':v===.5?' half':''}${k===tk?' today':''}" data-k="${k}">${d}</button>`}
+  $('cal').innerHTML=html;
+  // weeks
+  let wh='',s=weekBounds(cur)[0];
+  while(s<=last){const e=new Date(s);e.setDate(s.getDate()+6);
+    const a=s<cur?cur:s,b=e>last?last:e,r=sumRange(key(a),key(b));
+    wh+=`<div class="wk"><div>${a.getDate()}/${a.getMonth()+1} – ${b.getDate()}/${b.getMonth()+1}<small>${String(r.n).replace('.',',')} dia(s)</small></div><b>${brl(r.t)}</b></div>`;
+    s.setDate(s.getDate()+7)}
+  $('weeks').innerHTML=wh;
+  const yr=sumRange(y+'-01-01',y+'-12-31');$('yr').textContent=y;$('yTotal').textContent=brl(yr.t);$('yDays').textContent=String(yr.n).replace('.',',');
+}
+
+let sel=null;
+$('cal').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(b)openSheet(b.dataset.k)});
+function openSheet(k){sel=k;const[y,m,d]=k.split('-').map(Number),dt=new Date(y,m-1,d);
+  let t=dt.toLocaleDateString('pt-BR',{weekday:'long',day:'numeric',month:'long'});$('shDate').textContent=t[0].toUpperCase()+t.slice(1);
+  const v=S.days[k];
+  $('shSub').textContent=v?'Marcado: '+brl(val(k))+(v===.5?' (meia diária)':''):'Ainda não marcado · diária padrão '+brl(S.rate);
+  $('shVal').value=fmt(v?(S.rates[k]??S.rate):S.rate);
+  $('ov').classList.add('s');$('sheet').classList.add('s')}
+const fmt=n=>n.toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2});
+function step(n){$('shVal').value=fmt(Math.max(0,num($('shVal').value)+n))}
+function closeSheet(){$('ov').classList.remove('s');$('sheet').classList.remove('s');document.activeElement.blur()}
+function apply(f,r){if(!f){delete S.days[sel];delete S.rates[sel];delete S.cus[sel]}else{S.days[sel]=f;S.rates[sel]=r;if(r!==S.rate)S.cus[sel]=1;else delete S.cus[sel]}
+  if(navigator.vibrate)navigator.vibrate(12);save();render();closeSheet()}
+function saveDay(f){const r=num($('shVal').value);if(r<=0)return toast('Digite um valor');apply(f,r);toast('Salvo: '+brl(r*f)+' ✓')}
+$('shVal').addEventListener('keydown',e=>{if(e.key==='Enter')saveDay(1)});
+function shift(n){cur=new Date(cur.getFullYear(),cur.getMonth()+n,1);render()}
+document.querySelectorAll('.tab').forEach(t=>t.onclick=()=>{
+  document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('act',x===t));
+  document.querySelectorAll('.view').forEach(v=>v.classList.toggle('act',v.id==='v-'+t.dataset.v));
+  if(t.dataset.v==='prof'){$('pName').value=S.name;$('pRate').value=String(S.rate).replace('.',',')}window.scrollTo(0,0)});
+
+function saveSetup(){const n=$('sName').value.trim(),r=num($('sRate').value);if(!n||r<=0)return toast('Preencha nome e diária');S.name=n;S.rate=r;save();start()}
+function saveProfile(){const n=$('pName').value.trim(),r=num($('pRate').value);if(!n||r<=0)return toast('Dados inválidos');for(const k in S.days)if(S.rates[k]==null)S.rates[k]=rateFor(k);S.name=n;S.rate=r;save();render();toast('Salvo! Vale para os próximos dias ✓')}
+function resetAll(){if(confirm('Apagar todos os dias marcados e o perfil?')){localStorage.removeItem(K);location.reload()}}
+function start(){$('setup').style.display='none';$('app').style.display='block';render()}
+if(S.name&&S.rate)start();else $('setup').style.display='flex';
+</script>
+</body>
+</html>

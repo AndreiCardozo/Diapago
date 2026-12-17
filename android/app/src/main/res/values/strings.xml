@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">DiaPago</string>
+    <string name="title_activity_main">DiaPago</string>
+    <string name="package_name">com.minhadiaria.app</string>
+    <string name="custom_url_scheme">com.minhadiaria.app</string>
+</resources>

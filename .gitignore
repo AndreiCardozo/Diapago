@@ -1,0 +1,12 @@
+node_modules/
+# chave de assinatura e senha: NUNCA subir
+*.jks
+*.keystore
+keystore.properties
+# builds
+DiaPago.apk
+*.aab
+android/app/build/
+android/build/
+android/.gradle/
+android/local.properties
